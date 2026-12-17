@@ -508,6 +508,7 @@ h1,h2,h3{letter-spacing:-.02em}
 #login form{padding:8px 24px 24px;display:flex;flex-direction:column;gap:14px}#login h1{margin:0;font-size:20px}
 #login p{margin:-6px 0 0;color:var(--muted,#bbb);font-size:13.5px}#login label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 #login .lg-err{color:#ff8a80;font-size:13px;min-height:18px}
+.hs-switch{display:flex;gap:6px;margin:4px 6px 10px}.hs-switch a{flex:1;text-align:center;text-decoration:none;color:inherit;border:1px solid var(--line-2,#555);border-radius:9px;padding:8px 6px;font-weight:600;font-size:12.5px}.hs-switch a:hover{background:var(--brand-soft,rgba(255,255,255,.08))}.hs-switch a[aria-current]{background:var(--brand-soft,rgba(255,255,255,.12));pointer-events:none}
 .side-extra{margin:14px 6px 18px;display:flex;flex-direction:column;gap:8px}
 .side-extra a,.side-extra button{display:block;text-align:center;text-decoration:none;background:none;border:1px solid var(--line-2,#555);color:inherit;border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:600;font-size:12.5px}
 .side-extra a:hover,.side-extra button:hover{background:var(--brand-soft,rgba(255,255,255,.08))}`;
@@ -550,7 +551,8 @@ h1,h2,h3{letter-spacing:-.02em}
       const nav = q('#side'); tent++;
       if (!nav && tent < 100) return; clearInterval(iv); if (!nav || q('.side-extra')) return;
       const d = document.createElement('div'); d.className = 'side-extra';
-      d.innerHTML = '<a href="'+(W.hub?'../space/':'../')+'">'+(W.hub?'Abrir a Gestão Space':'Abrir a Gestão')+'</a><button type="button" id="hs-sair">Sair</button>';
+      d.innerHTML = (W.hub ? '' : '<a href="../">Abrir a Gestão</a>') + '<button type="button" id="hs-sair">Sair</button>';
+      if (W.hub) { const br = q('.brandrow', nav); if (br && !q('.hs-switch')) { const sw = document.createElement('div'); sw.className = 'hs-switch'; sw.innerHTML = '<a href="../space/">Gestão Space</a><a href="./" aria-current="page">Painel HeiSid</a>'; br.insertAdjacentElement('afterend', sw); } }
       nav.appendChild(d); q('#hs-sair', d).addEventListener('click', sair);
     }, 100);
   });
