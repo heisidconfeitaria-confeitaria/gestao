@@ -2981,7 +2981,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
     estilo();
     const rec = lerRecuperacao();
     if (rec) telaNovaSenha(rec); else if (!logado()) mostrarLogin();
-    if (W.hub) { const br = $$('#side .brand'); if (br && !$$('.hs-switch')) { const d = document.createElement('div'); d.className = 'hs-switch'; d.innerHTML = '<a href="./" aria-current="page">Gestão Space</a><a href="../painel/">Painel HeiSid</a>'; br.insertAdjacentElement('afterend', d); } }
+    if (W.hub) { const claims=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return{}}}; const m = (claims((sessao.ler() || {}).access_token).user_metadata) || {}; const emp = m.empresa || 'Space', pn = !m.paineis || m.paineis.indexOf('painel') >= 0; const sm = $$('#side .brand small'); if (sm) sm.textContent = 'Gestão ' + emp; const br = $$('#side .brand'); if (br && !$$('.hs-switch')) { const d = document.createElement('div'); d.className = 'hs-switch'; d.innerHTML = '<a href="./" aria-current="page">Gestão ' + emp + '</a>' + (pn ? '<a href="../painel/">Painel HeiSid</a>' : ''); br.insertAdjacentElement('afterend', d); } }
     const f = W.hub ? null : $$('.side-foot');
     if (f) { const a = document.createElement('a'); a.href = W.hub ? '../painel/' : 'painel/'; a.className = 'side-painel'; a.textContent = W.hub ? 'Abrir o Painel HeiSid' : 'Abrir o Painel 2027'; a.style.cssText = 'margin-top:10px;border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:7px 12px;color:inherit;font-weight:600;font-size:12.5px;display:block;text-align:center;text-decoration:none;box-sizing:border-box'; f.appendChild(a); }
     const f2 = $$('.side-foot');
