@@ -2840,6 +2840,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
     gravar(o) { try { localStorage.setItem(CH, JSON.stringify(o)); } catch (e) { } },
     limpar() { try { localStorage.removeItem(CH); } catch (e) { } }
   };
+  function claimsDe(t) { try { return JSON.parse(decodeURIComponent(escape(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
+  function uid() { return claimsDe((sessao.ler() || {}).access_token).sub || ''; }
   async function authPost(path, body) {
     const r = await fetch(W.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: W.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
@@ -2880,9 +2882,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
     doc(path) {
       const id = idDe(path);
       return {
-        set: obj => rest('POST', 'hs_docs?on_conflict=id', [{ id, dados: obj, atualizado: new Date().toISOString() }], { Prefer: 'resolution=merge-duplicates,return=minimal' }),
-        get: async () => { const l = await rest('GET', 'hs_docs?select=dados&id=eq.' + encodeURIComponent(id)); return l && l[0] ? { exists: true, data: l[0].dados } : null; },
-        delete: () => rest('DELETE', 'hs_docs?id=eq.' + encodeURIComponent(id), null, { Prefer: 'return=minimal' })
+        set: obj => rest('POST', 'hs_docs?on_conflict=owner,id', [{ owner: uid(), id, dados: obj, atualizado: new Date().toISOString() }], { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        get: async () => { const l = await rest('GET', 'hs_docs?select=dados&owner=eq.' + uid() + '&id=eq.' + encodeURIComponent(id)); return l && l[0] ? { exists: true, data: l[0].dados } : null; },
+        delete: () => rest('DELETE', 'hs_docs?owner=eq.' + uid() + '&id=eq.' + encodeURIComponent(id), null, { Prefer: 'return=minimal' })
       };
     }
   };
