@@ -2943,6 +2943,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 #login input:focus{outline:2px solid #E8B35E;outline-offset:1px}
 #login .lg-err{color:#b3261e;font-size:13px;min-height:18px}
 #login button[type=submit]{min-height:44px}
+.hs-switch{display:flex;gap:6px;margin:12px 14px 4px}.hs-switch a{flex:1;text-align:center;text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:8px 6px;font-weight:600;font-size:12.5px}.hs-switch a:hover{background:rgba(255,255,255,.1)}.hs-switch a[aria-current]{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5);pointer-events:none}
 .side-sair{margin-top:10px;background:none;border:1px solid rgba(255,255,255,.28);color:inherit;border-radius:9px;padding:7px 12px;cursor:pointer;font:inherit;font-weight:600;font-size:12.5px;width:100%}
 .side-sair:hover{background:rgba(255,255,255,.1)}`;
     document.head.appendChild(st);
@@ -2980,9 +2981,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
     estilo();
     const rec = lerRecuperacao();
     if (rec) telaNovaSenha(rec); else if (!logado()) mostrarLogin();
-    const f = $$('.side-foot');
+    if (W.hub) { const br = $$('#side .brand'); if (br && !$$('.hs-switch')) { const d = document.createElement('div'); d.className = 'hs-switch'; d.innerHTML = '<a href="./" aria-current="page">Gestão Space</a><a href="../painel/">Painel HeiSid</a>'; br.insertAdjacentElement('afterend', d); } }
+    const f = W.hub ? null : $$('.side-foot');
     if (f) { const a = document.createElement('a'); a.href = W.hub ? '../painel/' : 'painel/'; a.className = 'side-painel'; a.textContent = W.hub ? 'Abrir o Painel HeiSid' : 'Abrir o Painel 2027'; a.style.cssText = 'margin-top:10px;border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:7px 12px;color:inherit;font-weight:600;font-size:12.5px;display:block;text-align:center;text-decoration:none;box-sizing:border-box'; f.appendChild(a); }
-    if (f) { const b = document.createElement('button'); b.className = 'side-sair'; b.type = 'button'; b.textContent = 'Sair'; b.addEventListener('click', sair); f.appendChild(b); }
+    const f2 = $$('.side-foot');
+    if (f2) { const b = document.createElement('button'); b.className = 'side-sair'; b.type = 'button'; b.textContent = 'Sair'; b.addEventListener('click', sair); f2.appendChild(b); }
   });
   /* sessão que expirou no meio do uso: pede o login de novo */
   window.addEventListener('unhandledrejection', ev => { if (ev.reason && ev.reason.semSessao) { ev.preventDefault(); mostrarLogin('Sessão expirada. Entre de novo.'); } });
