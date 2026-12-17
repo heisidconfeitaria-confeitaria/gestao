@@ -2875,6 +2875,57 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
     }
   };
 
+
+  /* ----- esqueci a senha / nova senha ----- */
+  const baseUrl = () => location.origin + location.pathname;
+  async function pedirRecuperacao(email) {
+    const r = await fetch(W.url + '/auth/v1/recover?redirect_to=' + encodeURIComponent(baseUrl()), { method: 'POST', headers: { apikey: W.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(r.status === 429 ? 'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.' : (j.msg || j.message || 'Não consegui enviar o e-mail.')); }
+  }
+  function lerRecuperacao() {
+    const h = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    if (h.get('type') === 'recovery' && h.get('access_token')) return { token: h.get('access_token'), refresh: h.get('refresh_token') || '', exp: Number(h.get('expires_in') || 3600) };
+    return null;
+  }
+  function telaNovaSenha(rec) {
+    let el = $$('#login'); if (el) el.remove();
+    const logo = ($$('.brand svg') || { outerHTML: (window.LOGOS && window.LOGOS['escuro-nav']) || '' }).outerHTML;
+    el = document.createElement('div'); el.id = 'login';
+    el.innerHTML = `<div class="lg"><div class="lg-top">${logo}</div><form id="ns-form" autocomplete="on"><h1>Nova senha</h1><p class="sub">Escolha uma senha nova para entrar.</p>
+<label class="f">Nova senha<input type="password" id="ns-1" autocomplete="new-password" minlength="8" required></label>
+<label class="f">Repita a senha<input type="password" id="ns-2" autocomplete="new-password" minlength="8" required></label>
+<div class="lg-err" id="ns-err" role="alert"></div><button type="submit" class="btn cta" id="ns-ok">SALVAR NOVA SENHA</button></form></div>`;
+    document.body.appendChild(el);
+    $$('#ns-form').addEventListener('submit', async ev => {
+      ev.preventDefault(); const er = $$('#ns-err'), b = $$('#ns-ok'), a = $$('#ns-1').value, c = $$('#ns-2').value; er.textContent = '';
+      if (a.length < 8) { er.textContent = 'Use pelo menos 8 caracteres.'; return; }
+      if (a !== c) { er.textContent = 'As duas senhas precisam ser iguais.'; return; }
+      b.disabled = true; b.textContent = 'SALVANDO...';
+      try {
+        const r = await fetch(W.url + '/auth/v1/user', { method: 'PUT', headers: { apikey: W.key, Authorization: 'Bearer ' + rec.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: a }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.msg || j.message || j.error_description || 'Não consegui salvar a senha.');
+        sessao.limpar(); history.replaceState(null, '', baseUrl());
+        el.remove(); mostrarLogin('Senha alterada. Entre com a nova senha.');
+      } catch (e) { er.textContent = /same|diferente|different/i.test(e.message) ? 'Use uma senha diferente da anterior.' : e.message; b.disabled = false; b.textContent = 'SALVAR NOVA SENHA'; }
+    });
+    setTimeout(() => { const i = $$('#ns-1'); i && i.focus(); }, 50);
+  }
+  function ligarEsqueci(el) {
+    const f = $$('#lg-form', el); if (!f || $$('#lg-esq', el)) return;
+    const a = document.createElement('button'); a.type = 'button'; a.id = 'lg-esq'; a.textContent = 'Esqueci a senha';
+    a.style.cssText = 'background:none;border:0;color:inherit;opacity:.8;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:2px;align-self:center';
+    f.appendChild(a);
+    a.addEventListener('click', async () => {
+      const er = $$('#lg-err', el), em = $$('#lg-email', el).value.trim();
+      if (!em) { er.style.color = ''; er.textContent = 'Digite seu e-mail acima e clique de novo.'; $$('#lg-email', el).focus(); return; }
+      a.disabled = true; er.textContent = '';
+      try { await pedirRecuperacao(em); er.style.color = '#2e7d32'; er.textContent = 'Se esse e-mail tiver acesso, você vai receber um link para criar a senha nova. Veja também o spam.'; }
+      catch (e) { er.style.color = ''; er.textContent = e.message; }
+      a.disabled = false;
+    });
+  }
+
   /* ----- tela de login ----- */
   let esperando = [];
   function logado() { return !!sessao.ler(); }
@@ -2905,7 +2956,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 <label class="f">Senha<input type="password" id="lg-senha" autocomplete="current-password" required></label>
 <div class="lg-err" id="lg-err" role="alert">${msg || ''}</div>
 <button type="submit" class="btn cta" id="lg-ok">ENTRAR</button></form></div>`;
-    document.body.appendChild(el);
+    document.body.appendChild(el); ligarEsqueci(el);
     $$('#lg-form').addEventListener('submit', async ev => {
       ev.preventDefault(); const b = $$('#lg-ok'), er = $$('#lg-err'); er.textContent = ''; b.disabled = true; b.textContent = 'ENTRANDO...';
       try { await entrar($$('#lg-email').value.trim(), $$('#lg-senha').value); el.remove(); const f = esperando; esperando = []; f.forEach(r => r()); if (Persist.db && Persist.estado !== 'nuvem') Persist.gravar(); }
@@ -2926,7 +2977,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 
   document.addEventListener('DOMContentLoaded', () => {
     estilo();
-    if (!logado()) mostrarLogin();
+    const rec = lerRecuperacao();
+    if (rec) telaNovaSenha(rec); else if (!logado()) mostrarLogin();
     const f = $$('.side-foot');
     if (f) { const a = document.createElement('a'); a.href = 'painel/'; a.className = 'side-painel'; a.textContent = 'Abrir o Painel 2027'; a.style.cssText = 'margin-top:10px;border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:7px 12px;color:inherit;font-weight:600;font-size:12.5px;display:block;text-align:center;text-decoration:none;box-sizing:border-box'; f.appendChild(a); }
     if (f) { const b = document.createElement('button'); b.className = 'side-sair'; b.type = 'button'; b.textContent = 'Sair'; b.addEventListener('click', sair); f.appendChild(b); }
