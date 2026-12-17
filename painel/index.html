@@ -552,7 +552,7 @@ h1,h2,h3{letter-spacing:-.02em}
       if (!nav && tent < 100) return; clearInterval(iv); if (!nav || q('.side-extra')) return;
       const d = document.createElement('div'); d.className = 'side-extra';
       d.innerHTML = (W.hub ? '' : '<a href="../">Abrir a Gestão</a>') + '<button type="button" id="hs-sair">Sair</button>';
-      if (W.hub) { const br = q('.brandrow', nav); if (br && !q('.hs-switch')) { const sw = document.createElement('div'); sw.className = 'hs-switch'; sw.innerHTML = '<a href="../space/">Gestão Space</a><a href="./" aria-current="page">Painel HeiSid</a>'; br.insertAdjacentElement('afterend', sw); } }
+      if (W.hub) { const claims=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return{}}}; const m = (claims((sessao.ler() || {}).access_token).user_metadata) || {}; const emp = m.empresa || 'Space'; const br = q('.brandrow', nav); if (br && !q('.hs-switch')) { const sw = document.createElement('div'); sw.className = 'hs-switch'; sw.innerHTML = '<a href="../space/">Gestão ' + emp + '</a><a href="./" aria-current="page">Painel HeiSid</a>'; br.insertAdjacentElement('afterend', sw); } }
       nav.appendChild(d); q('#hs-sair', d).addEventListener('click', sair);
     }, 100);
   });
