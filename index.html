@@ -2928,6 +2928,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
     estilo();
     if (!logado()) mostrarLogin();
     const f = $$('.side-foot');
+    if (f) { const a = document.createElement('a'); a.href = 'painel/'; a.className = 'side-painel'; a.textContent = 'Abrir o Painel 2027'; a.style.cssText = 'margin-top:10px;border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:7px 12px;color:inherit;font-weight:600;font-size:12.5px;display:block;text-align:center;text-decoration:none;box-sizing:border-box'; f.appendChild(a); }
     if (f) { const b = document.createElement('button'); b.className = 'side-sair'; b.type = 'button'; b.textContent = 'Sair'; b.addEventListener('click', sair); f.appendChild(b); }
   });
   /* sessão que expirou no meio do uso: pede o login de novo */
