@@ -2822,6 +2822,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
   const CH = 'heisid_sb_sessao';
   const $$ = (s, r) => (r || document).querySelector(s);
 
+  /* cache local é por usuário: se entrou outro usuário neste aparelho, apaga a cópia do anterior antes de o sistema ler */
+  (function () {
+    try {
+      const o = JSON.parse(localStorage.getItem(CH) || 'null'); if (!o || !o.access_token) return;
+      const p = JSON.parse(decodeURIComponent(escape(atob(o.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); const sub = p && p.sub; if (!sub) return;
+      if (localStorage.getItem('heisid_cache_uid') !== sub) {
+        Object.keys(localStorage).forEach(k => { if (k === 'heisid_estado_v1' || k.indexOf('heisid.v2') === 0) localStorage.removeItem(k); });
+        localStorage.setItem('heisid_cache_uid', sub);
+      }
+    } catch (e) { }
+  })();
+
   /* ----- sessão ----- */
   const sessao = {
     ler() { try { return JSON.parse(localStorage.getItem(CH) || 'null'); } catch (e) { return null; } },
