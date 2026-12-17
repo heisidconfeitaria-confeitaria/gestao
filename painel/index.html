@@ -396,6 +396,18 @@ h1,h2,h3{letter-spacing:-.02em}
   const W = window.HS_WEB; if (!W) return;
   const CH = 'heisid_sb_sessao', DOC = 'painel_estado';
   const q = (s, r) => (r || document).querySelector(s);
+
+  /* cache local é por usuário: se entrou outro usuário neste aparelho, apaga a cópia do anterior antes de o sistema ler */
+  (function () {
+    try {
+      const o = JSON.parse(localStorage.getItem(CH) || 'null'); if (!o || !o.access_token) return;
+      const p = JSON.parse(decodeURIComponent(escape(atob(o.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); const sub = p && p.sub; if (!sub) return;
+      if (localStorage.getItem('heisid_cache_uid') !== sub) {
+        Object.keys(localStorage).forEach(k => { if (k === 'heisid_estado_v1' || k.indexOf('heisid.v2') === 0) localStorage.removeItem(k); });
+        localStorage.setItem('heisid_cache_uid', sub);
+      }
+    } catch (e) { }
+  })();
   const sessao = {
     ler() { try { return JSON.parse(localStorage.getItem(CH) || 'null'); } catch (e) { return null; } },
     gravar(o) { try { localStorage.setItem(CH, JSON.stringify(o)); } catch (e) { } },
@@ -434,14 +446,18 @@ h1,h2,h3{letter-spacing:-.02em}
     }
     throw semSessao();
   }
+  function claimsDe(t) { try { return JSON.parse(decodeURIComponent(escape(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
+  function uid() { return claimsDe((sessao.ler() || {}).access_token).sub || ''; }
+  /* o Painel é compartilhado: quem tem painel_owner no perfil lê e grava o registro desse dono */
+  function dono() { const c = claimsDe((sessao.ler() || {}).access_token); return (c.user_metadata && c.user_metadata.painel_owner) || c.sub || ''; }
   /* o Painel pede db.collection(...).doc('state'): tudo vai para um único registro */
   const banco = {
     collection() {
       return {
         doc() {
           return {
-            set: obj => rest('POST', 'hs_docs?on_conflict=id', [{ id: DOC, dados: obj, atualizado: new Date().toISOString() }], { Prefer: 'resolution=merge-duplicates,return=minimal' }),
-            get: async () => { const l = await rest('GET', 'hs_docs?select=dados&id=eq.' + DOC); const d = l && l[0] ? l[0].dados : null; return { exists: !!d, data: () => d }; }
+            set: obj => rest('POST', 'hs_docs?on_conflict=owner,id', [{ owner: dono(), id: DOC, dados: obj, atualizado: new Date().toISOString() }], { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+            get: async () => { const l = await rest('GET', 'hs_docs?select=dados&owner=eq.' + dono() + '&id=eq.' + DOC); const d = l && l[0] ? l[0].dados : null; return { exists: !!d, data: () => d }; }
           };
         }
       };
