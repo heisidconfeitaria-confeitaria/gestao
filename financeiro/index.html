@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel Financeiro HeiSid</title>
+<title>Calculadora de preços</title>
 <meta name="claude:search" content="Ferramenta de gestão de custos, inteligência de mercado e precificação da HeiSid Confeitaria para 2027. Reúne a tabela de preços 2025 e 2027 por kg, a base de insumos, o custo real de cada sabor, a análise financeira com margens de 30, 35 e 40 por cento e a pesquisa de concorrentes. Valores estimados aparecem sinalizados.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Petit+Formal+Script&display=swap" rel="stylesheet">
@@ -77,12 +77,15 @@ const ok=o&&o.access_token&&c.sub&&(!m.paineis||m.paineis.indexOf('painel')>=0);
 if(!ok){location.replace(HUB);return}
 try{if(localStorage.getItem('heisid_cache_uid_fin')!==c.sub){localStorage.removeItem('heisid_fin_v2');localStorage.setItem('heisid_cache_uid_fin',c.sub)}}catch(e){}
 const emp=m.empresa||'Space';
+const emb=/[?&]embed=1/.test(location.search);
+if(emb){try{const t=window.parent.document.documentElement.getAttribute('data-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
+const es=document.createElement('style');es.textContent='.top,.logo,.side-foot{display:none!important}.app{display:block!important}nav.side{position:static!important;height:auto!important;flex-direction:row!important;flex-wrap:wrap!important;gap:4px!important;padding:0 0 12px!important;border:0!important;background:none!important;backdrop-filter:none!important;overflow:visible!important;transform:none!important;inset:auto!important}nav.side button{padding:7px 11px!important;font-size:.82rem!important}main{padding:6px 4px 40px!important;max-width:none!important}body{background:transparent!important}';document.head.appendChild(es);addEventListener('load',function(){scrollTo(0,0)});return}
 document.addEventListener('DOMContentLoaded',function(){
 const st=document.createElement('style');
 st.textContent='.hs-switch{display:flex;flex-wrap:wrap;gap:6px;margin:4px 6px 10px}.hs-switch a{flex:1 1 40%;text-align:center;text-decoration:none;color:inherit;border:1px solid var(--line-2);border-radius:9px;padding:8px 6px;font-weight:700;font-size:12.5px}.hs-switch a:hover{background:var(--brand-soft)}.hs-switch a[aria-current]{background:var(--brand);color:var(--brand-ink);border-color:transparent}.hs-sair{all:unset;cursor:pointer;padding:8px 12px;border-radius:10px;background:var(--surface-3);font-weight:800;font-size:.8rem;color:var(--text)}';
 document.head.appendChild(st);
 const lg=document.querySelector('#side .logo');
-if(lg){const d=document.createElement('div');d.className='hs-switch';d.innerHTML='<a href="../painel/">Painel HeiSid</a><a href="./" aria-current="page">Painel Financeiro HeiSid</a>';lg.insertAdjacentElement('afterend',d)}
+if(lg){const d=document.createElement('div');d.className='hs-switch';d.innerHTML='<a href="../painel/">Painel HeiSid</a><a href="./" aria-current="page">Calculadora de preços</a>';lg.insertAdjacentElement('afterend',d)}
 const f=document.getElementById('sidefoot');
 if(f){const b=document.createElement('button');b.type='button';b.className='hs-sair';b.textContent='Sair';b.onclick=function(){try{Object.keys(localStorage).forEach(function(k){if(/^(heisid|hs_|hs-|painel)/i.test(k))localStorage.removeItem(k)})}catch(e){}location.href=HUB};f.appendChild(b)}
 });
