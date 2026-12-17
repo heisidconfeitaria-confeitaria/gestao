@@ -391,7 +391,7 @@ h1,h2,h3{letter-spacing:-.02em}
 .btn{white-space:nowrap}
 .tbl-wrap td select[data-sf=refId]{min-width:190px}
 .tbl-wrap td input[data-f=name],.tbl-wrap td input[data-sf=name]{min-width:150px}
-</style><meta name="robots" content="noindex,nofollow"></head><body><script>window.HS_WEB={"url": "https://oaknyzlplwtyvnjusiqf.supabase.co", "key": "sb_publishable_FHGnzbzfvNXr9_6PulgxxA_5b5OhXXx"};</script><script>/* Versão site do Painel 2027: login e nuvem própria (Supabase). Usa a mesma sessão da Gestão. */
+</style><meta name="robots" content="noindex,nofollow"></head><body><script>window.HS_WEB={"url": "https://oaknyzlplwtyvnjusiqf.supabase.co", "key": "sb_publishable_FHGnzbzfvNXr9_6PulgxxA_5b5OhXXx", "hub": "../"};</script><script>/* Versão site do Painel 2027: login e nuvem própria (Supabase). Usa a mesma sessão da Gestão. */
 (function () {
   const W = window.HS_WEB; if (!W) return;
   const CH = 'heisid_sb_sessao', DOC = 'painel_estado';
@@ -514,6 +514,7 @@ h1,h2,h3{letter-spacing:-.02em}
     document.head.appendChild(st);
   }
   function mostrarLogin(msg) {
+    if (W.hub) { location.replace(W.hub); return; }
     let el = q('#login'); if (el) { const e = q('#lg-err'); if (e && msg) e.textContent = msg; return; }
     const logo = (window.LOGOS && window.LOGOS['escuro-nav']) || '';
     el = document.createElement('div'); el.id = 'login';
@@ -541,7 +542,7 @@ h1,h2,h3{letter-spacing:-.02em}
   function sair() {
     sessao.limpar();
     try { Object.keys(localStorage).filter(k => k.indexOf('heisid.v2') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) { }
-    location.reload();
+    if (W.hub) location.href = W.hub; else location.reload();
   }
   document.addEventListener('DOMContentLoaded', () => {
     estilo(); const rec = lerRecuperacao(); if (rec) telaNovaSenha(rec); else if (!logado()) mostrarLogin();
@@ -549,7 +550,7 @@ h1,h2,h3{letter-spacing:-.02em}
       const nav = q('#side'); tent++;
       if (!nav && tent < 100) return; clearInterval(iv); if (!nav || q('.side-extra')) return;
       const d = document.createElement('div'); d.className = 'side-extra';
-      d.innerHTML = '<a href="../">Abrir a Gestão</a><button type="button" id="hs-sair">Sair</button>';
+      d.innerHTML = '<a href="'+(W.hub?'../space/':'../')+'">'+(W.hub?'Abrir a Gestão Space':'Abrir a Gestão')+'</a><button type="button" id="hs-sair">Sair</button>';
       nav.appendChild(d); q('#hs-sair', d).addEventListener('click', sair);
     }, 100);
   });
