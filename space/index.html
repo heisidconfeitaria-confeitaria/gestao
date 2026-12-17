@@ -2684,6 +2684,15 @@ function avisoBackup() {
   return `<div class="note warn" style="margin-bottom:14px">${dias == null ? 'Você ainda não baixou nenhum backup.' : 'Seu último backup tem ' + dias + ' dia(s).'} Baixe uma cópia para não depender só do navegador. <button class="btn sm" data-a="backup-baixar">Baixar agora</button></div>`;
 }
 function inserirAntesKpis(html, extra) { const i = html.indexOf('<div class="kpis">'); return i < 0 ? html + extra : html.slice(0, i) + extra + html.slice(i); }
+/* nome de quem está logado: perfil (nome) ou primeiro nome do e-mail */
+function nomeUsuario() {
+  try {
+    const o = JSON.parse(localStorage.getItem('heisid_sb_sessao') || 'null'); if (!o || !o.access_token) return 'Heitor';
+    const c = JSON.parse(decodeURIComponent(escape(atob(o.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
+    let n = (c.user_metadata && c.user_metadata.nome) || String(c.email || '').split('@')[0].split(/[._-]/)[0];
+    n = String(n || '').trim(); return n ? n.charAt(0).toUpperCase() + n.slice(1) : 'Heitor';
+  } catch (e) { return 'Heitor'; }
+}
 /* Início: o que fazer hoje. As finanças ficam em Financeiro > Dashboard financeiro */
 function vInicio() {
   const G = C.G, hoje = HS.todayISO(); const d = new Date();
@@ -2694,7 +2703,7 @@ function vInicio() {
   const ult = S.vendas.filter(v => !v.removida).sort((a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id)).slice(0, 5);
   const logo = (document.querySelector('.brand svg') || {}).outerHTML || '';
   const tile = (r, rot, v, sub, cls) => `<button class="ini-tile" data-a="ir" data-r="${r}"><span class="ini-rot">${rot}</span><b class="${cls || ''}">${v}</b><span class="sub">${sub}</span></button>`;
-  return `<div class="ini-hero"><div class="ini-logo">${logo}</div><div class="ini-txt"><div class="ini-sd">${esc(sv)}, Heitor</div><div class="ini-dt">${esc(dataExt)}</div></div></div>` + avisoBackup() +
+  return `<div class="ini-hero"><div class="ini-logo">${logo}</div><div class="ini-txt"><div class="ini-sd">${esc(sv)}, ${esc(nomeUsuario())}</div><div class="ini-dt">${esc(dataExt)}</div></div></div>` + avisoBackup() +
     `<div class="ini-atalhos">${[['nova-venda', 'Registrar venda', 'compra de hoje'], ['doces-dia', 'Doces do dia', 'o que foi feito e o que sobrou'], ['cobranca', 'Cobrar', 'mensagem com QR code do Pix'], ['baixa', 'Dar baixa', 'registrar um pagamento']].map(([r, t, s]) => r === 'baixa' ? `<button class="ini-at" data-a="baixa"><b>${t}</b><span class="sub">${s}</span></button>` : `<button class="ini-at" data-a="ir" data-r="${r}"><b>${t}</b><span class="sub">${s}</span></button>`).join('')}</div>` +
     `<div class="ini-tiles">${tile('em-aberto', 'Falta receber', BC(G.abertoC), NUM(G.pendentes) + ' pessoa(s) devendo', G.abertoC > 0 ? 'neg' : 'pos')}${tile('em-aberto', 'Falta cobrar', NUM(faltaCobrar), 'sem cobrança registrada')}${tile('vendas', 'Vendido hoje', BC(totHoje), vHoje.length + ' venda(s)')}</div>` +
     `<div class="ini-cols"><div>${cartaoEstoqueHoje().replace('margin-top:16px', 'margin-top:0')}</div><div class="card" style="margin:0"><div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0;flex:1">Últimas vendas</h3><button class="btn sm ghost" data-a="ir" data-r="vendas">Ver todas</button></div>${ult.length ? `<div class="ini-list">${ult.map(v => `<div class="ini-li"><div><b>${nm(v.pessoaId)}</b><div class="sub">${v.itens.map(i => `${i.qtd}x ${esc(i.produto)}`).join(', ')}</div></div><div class="fix" style="text-align:right"><b>${BC(HS.vendaTotalC(v))}</b><div class="sub">${FD(v.data).slice(0, 5)}</div></div></div>`).join('')}</div>` : '<div class="sub">Nenhuma venda registrada ainda.</div>'}</div></div>`;
